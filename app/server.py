@@ -1,5 +1,4 @@
 import argparse
-import fcntl
 import hashlib
 import hmac
 import json
@@ -42,6 +41,31 @@ def db():
             yield connection
     finally:
         connection.close()
+
+
+@contextmanager
+def workspace_lock(path):
+    with path.open('a+b') as lock:
+        if os.name == 'nt':
+            import msvcrt
+
+            # Windows can lock a byte range beyond end-of-file.
+            lock.seek(0)
+            acquire = lambda: msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            release = lambda: msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+
+            acquire = lambda: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            release = lambda: fcntl.flock(lock, fcntl.LOCK_UN)
+        try:
+            acquire()
+        except OSError as error:
+            raise SystemExit(f'Could not lock {path}. Stop the other DocLedger server or check directory permissions.') from error
+        try:
+            yield
+        finally:
+            release()
 
 
 def init():
@@ -109,7 +133,8 @@ def process(job):
         LOG.warning('Job %s failed (%s)', identifier, type(error).__name__)
         reason = 'Could not read the file. Check its format, integrity and encryption.'
         if isinstance(error, FileNotFoundError):
-            reason = 'Source file is missing.'
+            reason = ('Tesseract executable is missing. Install Tesseract or set TESSERACT_CMD.'
+                      if (DATA / 'uploads' / identifier).is_file() else 'Source file is missing.')
         if isinstance(error, TimeoutError) or type(error).__name__ == 'TimeoutExpired':
             reason = 'OCR exceeded the time limit for one page.'
         if type(error) is ValueError and str(error).startswith(('Workbook', 'Sheet', 'PDF must', 'Image exceeds', 'Extracted text')):
@@ -401,9 +426,9 @@ def main():
     token = 'docledger-demo' if args.demo else os.getenv('DOCLEDGER_TOKEN', '')
     if not args.demo and len(token) < 32:
         parser.error('Set DOCLEDGER_TOKEN to a random secret of at least 32 characters')
-    init()
-    with (DATA / 'server.lock').open('a') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    DATA.mkdir(parents=True, exist_ok=True)
+    with workspace_lock(DATA / 'server.lock'):
+        init()
         with db() as con:
             interrupted = con.execute("SELECT id FROM documents WHERE status='processing'").fetchall()
             for row in interrupted:

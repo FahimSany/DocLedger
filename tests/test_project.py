@@ -138,6 +138,14 @@ class Api(unittest.TestCase):
             time.sleep(.04)
         self.fail('Job did not reach a terminal state')
 
+    def test_second_instance_cannot_open_the_same_workspace(self):
+        env = {**os.environ, 'DOCLEDGER_DATA': str(self.root / 'state')}
+        duplicate = subprocess.run([sys.executable, '-m', 'app.server', '--demo'],
+                                   env=env, capture_output=True, text=True, timeout=10)
+        self.assertNotEqual(duplicate.returncode, 0)
+        self.assertIn('Could not lock', duplicate.stderr)
+        self.assertEqual(self.call('/api/documents')[0], 200)
+
     def test_end_to_end(self):
         self.assertEqual(self.call('/api/documents', token='invalid')[0], 401)
         self.assertEqual(self.call('/api/documents?name=fake.exe', 'POST', b'file')[0], 415)

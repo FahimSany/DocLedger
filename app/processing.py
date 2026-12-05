@@ -46,7 +46,7 @@ def ocr(image):
     image.thumbnail((4000, 4000))
     buffer = io.BytesIO()
     image.save(buffer, 'PNG')
-    result = subprocess.run(['tesseract', 'stdin', 'stdout', '-l', os.getenv('OCR_LANG', 'eng')],
+    result = subprocess.run([os.getenv('TESSERACT_CMD') or 'tesseract', 'stdin', 'stdout', '-l', os.getenv('OCR_LANG', 'eng')],
                             input=buffer.getvalue(), capture_output=True, timeout=90, check=True)
     return result.stdout.decode('utf-8').strip()
 

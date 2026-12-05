@@ -2,7 +2,26 @@
 
 DocLedger turns invoices, receipts and supporting files into reviewable invoice records. It includes a Vercel web deployment and a persistent API and OCR service in one repository.
 
-## Try it locally
+## Run on Windows (Command Prompt)
+
+Install Python 3.12 and Node.js 22 or later. In the directory containing `package.json`:
+
+```bat
+python -m venv .venv
+.venv\Scripts\activate.bat
+python -m pip install -r requirements.txt
+npm ci
+npm run build
+python -m app.server --demo
+```
+
+Open <http://127.0.0.1:8000> and enter `docledger-demo`. For scanned PDFs and images, install Tesseract 5 with English OCR data and check `tesseract --version`. If the executable is installed outside your PATH, set its actual location before starting the server. For example:
+
+```bat
+set "TESSERACT_CMD=C:\Program Files\Tesseract-OCR\tesseract.exe"
+```
+
+## Run on Linux, macOS or WSL
 
 Use Linux, macOS, or WSL with Python 3.12, Node.js 22 or later, and Tesseract 5 with English data. The generated test images also need the DejaVu Sans TrueType font at `/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf`. On Ubuntu or WSL, install it with `sudo apt install tesseract-ocr tesseract-ocr-eng fonts-dejavu-core`.
 
@@ -36,6 +55,7 @@ The web interface uses a static React build. The browser uploads directly to the
 | `OPENAI_API_KEY` | API service, optional | Enables model-assisted extraction |
 | `OPENAI_MODEL` | API service, optional | Defaults to `gpt-4o-mini` |
 | `AI_MAX_CHUNKS` | API service, optional | Defaults to 12 chunks per document |
+| `TESSERACT_CMD` | API service, optional | Full path to the OCR executable if it is outside PATH |
 | `OCR_LANG` | API service, optional | Defaults to `eng`. Install corresponding Tesseract language data when changing it |
 
 If preview builds are needed, set the API origin for the Preview environment and allow the exact preview origin in `DOCLEDGER_ORIGINS`. Rebuild after API origin changes. `DOCLEDGER_API_URL` is public configuration. Keep the workspace token and model key out of Vercel build variables.

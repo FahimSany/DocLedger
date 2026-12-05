@@ -1,4 +1,5 @@
 test_end_to_end (tests.test_project.Api.test_end_to_end) ... ok
+test_second_instance_cannot_open_the_same_workspace (tests.test_project.Api.test_second_instance_cannot_open_the_same_workspace) ... ok
 test_corrupted_file (tests.test_project.Fixtures.test_corrupted_file) ... ok
 test_document_formats (tests.test_project.Fixtures.test_document_formats) ... ok
 test_model_failure_preserves_rules (tests.test_project.Fixtures.test_model_failure_preserves_rules) ... ok
@@ -6,7 +7,7 @@ test_model_rejects_values_without_matching_evidence (tests.test_project.Fixtures
 test_validation_and_conflicting_values (tests.test_project.Fixtures.test_validation_and_conflicting_values) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 4.868s
+Ran 7 tests in 4.885s
 
 OK
 
