@@ -1,0 +1,19 @@
+test_end_to_end (tests.test_project.Api.test_end_to_end) ... ok
+test_corrupted_file (tests.test_project.Fixtures.test_corrupted_file) ... ok
+test_document_formats (tests.test_project.Fixtures.test_document_formats) ... ok
+test_model_failure_preserves_rules (tests.test_project.Fixtures.test_model_failure_preserves_rules) ... ok
+test_model_rejects_values_without_matching_evidence (tests.test_project.Fixtures.test_model_rejects_values_without_matching_evidence) ... ok
+test_validation_and_conflicting_values (tests.test_project.Fixtures.test_validation_and_conflicting_values) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 4.868s
+
+OK
+
+Built React browser smoke check (Playwright with headless Chromium)
+PASS: workspace token, five-file upload, PDF extraction, duplicate detection,
+PDF and Excel reconciliation (9 matching fields), correction and audit history,
+semantic search, failed-job retry, and 390px mobile layout. No page errors.
+
+Vercel build simulation
+PASS: npm run build with VERCEL=1 and a valid HTTPS API origin.
