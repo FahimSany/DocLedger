@@ -18,5 +18,4 @@ COPY app app
 COPY --from=frontend /build/dist dist
 USER ledger
 EXPOSE 8000
-VOLUME ["/data"]
 CMD ["python", "-m", "app.server"]
