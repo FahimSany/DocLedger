@@ -2,6 +2,16 @@
 
 DocLedger turns invoices, receipts and supporting files into reviewable invoice records. It includes a Vercel web deployment and a persistent API and OCR service in one repository.
 
+## Architecture diagrams
+
+### Deployment and processing
+
+![DocLedger deployment and document processing architecture](docs/diagrams/architecture.svg)
+
+### Database schema
+
+![DocLedger SQLite schema and table relationships](docs/diagrams/database-schema.svg)
+
 ## Run on Windows (Command Prompt)
 
 Install Python 3.12 and Node.js 22 or later. In the directory containing `package.json`:
@@ -100,7 +110,7 @@ Example PATCH body: `{"revision":0,"result":{"total":132}}`. A stale revision re
 - The persistent volume contains documents, extracted data, the queue, and history. Back up the database with SQLite's backup mechanism and retain the paired upload directory. Use encrypted storage and limit access to the service.
 - A workspace token authorizes the entire workspace. It is kept in browser session storage. Use HTTPS, rotate the token when sharing ends, and use a reverse proxy with rate limits and restricted ingress for deployment.
 - Upload cap is 100 MiB per document. A PDF can contain up to 1,200 pages. OCR is sequential, English by default, and times out per page. The worker uses digital PDF text when enough readable characters are present, and falls back to page OCR. Mixed text and scans on a single digital page may require review.
-- The extraction model represents one invoice per file. A batch containing separate invoices inside one PDF or spreadsheet needs to be split beforehand. Conflicting header values are cleared and flagged. Workbook formula cells use cached results and are never executed.
+- Row-oriented CSVs with invoice numbers group rows by invoice number. The supplied dataset layout (customer names, product or stock code, quantity, amount and invoice date) imports one record per row when the invoice number is blank. Missing fields are flagged, and ambiguous dates are preserved for review. The upload ID opens the first record and its history reports the batch count. Search the original filename to find the batch records. The PDF and workbook extraction model continues to represent one invoice per file. Conflicting header values are cleared and flagged. Workbook formula cells use cached results and are never executed.
 - Keyword search uses SQLite FTS5. Semantic search uses cosine similarity over a small built-in business vocabulary. Its coverage is limited to the included concepts.
 - SQLite and a single queue worker simplify assignment deployment. The current service needs a single instance on a persistent local volume. Parallel workers and high-volume production use would need a shared queue, scalable storage and a database such as PostgreSQL.
 - The model is optional. Enabling it sends bounded chunks of extracted text to OpenAI. Keep it disabled for documents that are prohibited from leaving the deployment environment. Offline extraction can be used to evaluate the app without credentials.
